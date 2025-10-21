@@ -20,18 +20,31 @@ app.get("/", function (req, res) {
 
 
 // your first API endpoint... 
-app.get("/api/hello", function (req, res) {
-  res.json({greeting: 'hello API'});
-});
+app.get("/api/:date", function (req, res) {
+  let date = new Date(req.params.date);
 
-const getTime = (done) => {
-  try {
-    const date = new Date("2025-10-20");
-    done(null, date);
-  } catch (err) {
-    done(err);
+  if (isInvalidDate(date)) {
+    date = new Date(+req.params.date)
+    return;
   }
-}
+
+  if (isInvalidDate(date)) {
+    res.json({error: 'Invalid Date'})
+    return;
+  }
+
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString()
+  })
+})
+
+app.get('/api', (req, res) => {
+  res.json({
+    unix: new Date().getTime(),
+    utc: new Date().toUTCString()
+  })
+})
 
 // Listen on port set in environment variable or default to 3000
 var listener = app.listen(process.env.PORT || 3000, function () {
